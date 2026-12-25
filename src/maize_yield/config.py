@@ -16,7 +16,7 @@ def _database_uri() -> str:
         return f"sqlite:///{PROJECT_ROOT / 'instance' / 'maize_yield.db'}"
     for prefix in ("postgres://", "postgresql://"):
         if uri.startswith(prefix):
-            return "postgresql+psycopg://" + uri[len(prefix):]
+            return "postgresql+psycopg://" + uri[len(prefix) :]
     return uri
 
 
