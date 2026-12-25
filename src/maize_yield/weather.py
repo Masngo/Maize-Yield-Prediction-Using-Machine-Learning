@@ -21,7 +21,12 @@ from urllib.parse import urlencode
 
 API_URL = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
-CURRENT_VARIABLES = "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl"
+# fmt: off
+CURRENT_VARIABLES = (
+    "temperature_2m,relative_humidity_2m,precipitation,weather_code,"
+    "wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl"
+)
+# fmt: on
 HOURLY_VARIABLES = "temperature_2m,relative_humidity_2m,precipitation,pressure_msl,wind_speed_10m"
 HARARE = timezone(timedelta(hours=2))  # Central Africa Time, no daylight saving
 GAS_CONSTANT_AIR = 287.05  # J/(kg K)
