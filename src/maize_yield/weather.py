@@ -21,9 +21,12 @@ from urllib.parse import urlencode
 
 API_URL = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+# fmt: off
 CURRENT_VARIABLES = (
-    "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl"
+    "temperature_2m,relative_humidity_2m,precipitation,weather_code,"
+    "wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl"
 )
+# fmt: on
 HOURLY_VARIABLES = "temperature_2m,relative_humidity_2m,precipitation,pressure_msl,wind_speed_10m"
 HARARE = timezone(timedelta(hours=2))  # Central Africa Time, no daylight saving
 GAS_CONSTANT_AIR = 287.05  # J/(kg K)
@@ -49,12 +52,34 @@ DISTRICTS: dict[str, tuple[float, float]] = {
 
 # WMO weather interpretation codes -> short text
 _WMO = {
-    0: "Clear sky", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
-    51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle",
-    61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain",
-    71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
-    80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers",
-    95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail",
+    0: "Clear sky",
+    1: "Mostly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Fog",
+    48: "Fog",
+    51: "Light drizzle",
+    53: "Drizzle",
+    55: "Heavy drizzle",
+    56: "Freezing drizzle",
+    57: "Freezing drizzle",
+    61: "Light rain",
+    63: "Rain",
+    65: "Heavy rain",
+    66: "Freezing rain",
+    67: "Freezing rain",
+    71: "Light snow",
+    73: "Snow",
+    75: "Heavy snow",
+    77: "Snow grains",
+    80: "Light showers",
+    81: "Showers",
+    82: "Heavy showers",
+    85: "Snow showers",
+    86: "Snow showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with hail",
+    99: "Thunderstorm with hail",
 }
 
 
@@ -172,6 +197,7 @@ class WeatherService:
 # Day-by-day weather for a whole year (calendar heat map)
 # ---------------------------------------------------------------------------
 
+
 def _get_json(url: str, params: dict, timeout: float) -> dict:
     query = urlencode(params, safe=",")
     request = urllib.request.Request(f"{url}?{query}", headers={"User-Agent": "maize-yield-app/2.0"})
@@ -183,8 +209,14 @@ def open_meteo_archive(lat: float, lon: float, start: str, end: str, timeout: fl
     """Hourly history (ERA5) between two ISO dates, in Harare local time."""
     payload = _get_json(
         ARCHIVE_URL,
-        {"latitude": lat, "longitude": lon, "start_date": start, "end_date": end,
-         "hourly": HOURLY_VARIABLES, "timezone": "Africa/Harare"},
+        {
+            "latitude": lat,
+            "longitude": lon,
+            "start_date": start,
+            "end_date": end,
+            "hourly": HOURLY_VARIABLES,
+            "timezone": "Africa/Harare",
+        },
         timeout,
     )
     return payload["hourly"]
@@ -196,8 +228,14 @@ def open_meteo_forecast_hourly(
     """Recent days plus the forecast, hourly, in Harare local time."""
     payload = _get_json(
         API_URL,
-        {"latitude": lat, "longitude": lon, "hourly": HOURLY_VARIABLES, "past_days": past_days,
-         "forecast_days": forecast_days, "timezone": "Africa/Harare"},
+        {
+            "latitude": lat,
+            "longitude": lon,
+            "hourly": HOURLY_VARIABLES,
+            "past_days": past_days,
+            "forecast_days": forecast_days,
+            "timezone": "Africa/Harare",
+        },
         timeout,
     )
     return payload["hourly"]
@@ -244,8 +282,14 @@ class YearService:
     next ~15 days come from the forecast service (cached for minutes).
     """
 
-    def __init__(self, archive=None, forecast=None, clock: Callable[[], date] | None = None,
-                 archive_ttl: float = 6 * 3600, forecast_ttl: float = 1200.0):
+    def __init__(
+        self,
+        archive=None,
+        forecast=None,
+        clock: Callable[[], date] | None = None,
+        archive_ttl: float = 6 * 3600,
+        forecast_ttl: float = 1200.0,
+    ):
         self._archive = archive or open_meteo_archive
         self._forecast = forecast or open_meteo_forecast_hourly
         self._today = clock or (lambda: datetime.now(HARARE).date())
@@ -283,7 +327,9 @@ class YearService:
             if archive_end >= start:
                 try:
                     observed = self._cached(
-                        self._archive_cache, (area, start.year, archive_end), self._archive_ttl,
+                        self._archive_cache,
+                        (area, start.year, archive_end),
+                        self._archive_ttl,
                         lambda: aggregate_daily(self._archive(lat, lon, start.isoformat(), archive_end.isoformat())),
                     )
                 except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, urllib.error.URLError):
@@ -292,7 +338,9 @@ class YearService:
             forecast_days = min(16, (end - today).days + 1)
             try:
                 recent = self._cached(
-                    self._forecast_cache, (area, today, past_days, forecast_days), self._forecast_ttl,
+                    self._forecast_cache,
+                    (area, today, past_days, forecast_days),
+                    self._forecast_ttl,
                     lambda: aggregate_daily(self._forecast(lat, lon, past_days, forecast_days)),
                 )
             except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, urllib.error.URLError):
@@ -305,11 +353,19 @@ class YearService:
             day = start + timedelta(days=offset)
             key = day.isoformat()
             values = recent.get(key) or observed.get(key)
-            days.append({
-                "date": key,
-                "doy": offset + 1,
-                **(values or {}),
-                "kind": None if not values else ("observed" if day <= today else "forecast"),
-            })
-        return {"area": area, "year": today.year, "today": today.isoformat(), "source": "Open-Meteo",
-                "partial": bool(problems), "days": days}
+            days.append(
+                {
+                    "date": key,
+                    "doy": offset + 1,
+                    **(values or {}),
+                    "kind": None if not values else ("observed" if day <= today else "forecast"),
+                }
+            )
+        return {
+            "area": area,
+            "year": today.year,
+            "today": today.isoformat(),
+            "source": "Open-Meteo",
+            "partial": bool(problems),
+            "days": days,
+        }

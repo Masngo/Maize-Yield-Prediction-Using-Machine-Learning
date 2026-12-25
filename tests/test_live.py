@@ -18,13 +18,22 @@ PAYLOAD = {
 
 def fake_raw(temp=24.0):
     return [
-        {"current": {"time": "2026-10-25T12:00", "temperature_2m": temp + i * 0.1, "relative_humidity_2m": 50 + i,
-                     "precipitation": 0.0, "weather_code": 2, "wind_speed_10m": 10.0 + i}}
+        {
+            "current": {
+                "time": "2026-10-25T12:00",
+                "temperature_2m": temp + i * 0.1,
+                "relative_humidity_2m": 50 + i,
+                "precipitation": 0.0,
+                "weather_code": 2,
+                "wind_speed_10m": 10.0 + i,
+            }
+        }
         for i, _ in enumerate(DISTRICTS)
     ]
 
 
 # ---------- live what-if predictor ----------
+
 
 def test_preview_returns_curve_bars_and_heatmap_without_saving(client, app):
     login(client, "alice")
@@ -66,6 +75,7 @@ def test_preview_validation_and_gating(client):
 
 
 # ---------- weather ----------
+
 
 def test_weather_service_parses_caches_and_flags_stale():
     calls = []

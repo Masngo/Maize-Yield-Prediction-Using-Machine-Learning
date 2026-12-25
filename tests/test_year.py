@@ -26,11 +26,18 @@ def hourly(start_day, days, temp=20.0):
             rain.append(0.5 if h == 3 else 0.0)
             pres.append(1015.0)
             wind.append(10.0)
-    return {"time": times, "temperature_2m": temps, "relative_humidity_2m": hum, "precipitation": rain,
-            "pressure_msl": pres, "wind_speed_10m": wind}
+    return {
+        "time": times,
+        "temperature_2m": temps,
+        "relative_humidity_2m": hum,
+        "precipitation": rain,
+        "pressure_msl": pres,
+        "wind_speed_10m": wind,
+    }
 
 
 # ---------- physics helpers ----------
+
 
 def test_wind_pressure_formula():
     # 20 m/s (72 km/h) at standard conditions: q = 0.5 * rho * v^2 ~ 0.5 * 1.2 * 400 ~ 240 Pa
@@ -47,6 +54,7 @@ def test_compass_points():
 
 
 # ---------- daily aggregation ----------
+
 
 def test_aggregate_daily_summarises_each_day():
     days = aggregate_daily(hourly(date(2026, 3, 1), 2))
@@ -83,8 +91,9 @@ def make_service(**overrides):
         first = date.fromordinal(TODAY.toordinal() - past_days)
         return hourly(first, past_days + forecast_days, temp=25.0)
 
-    service = YearService(archive=overrides.get("archive", archive), forecast=overrides.get("forecast", forecast),
-                          clock=lambda: TODAY)
+    service = YearService(
+        archive=overrides.get("archive", archive), forecast=overrides.get("forecast", forecast), clock=lambda: TODAY
+    )
     return service, calls
 
 
@@ -96,10 +105,10 @@ def test_year_has_every_day_with_correct_kinds():
     assert data["days"][-1]["date"] == "2026-12-31" and data["days"][-1]["doy"] == 365
     by_date = {d["date"]: d for d in data["days"]}
     assert by_date["2026-06-15"]["kind"] == "observed"
-    assert by_date["2026-10-25"]["kind"] == "observed"       # today
+    assert by_date["2026-10-25"]["kind"] == "observed"  # today
     assert by_date["2026-11-05"]["kind"] == "forecast"
     assert by_date["2026-11-10"]["kind"] is None and "temp" not in by_date["2026-11-10"]  # beyond forecast range
-    assert by_date["2026-10-20"]["temp"] > 24                 # recent days come from the forecast service
+    assert by_date["2026-10-20"]["temp"] > 24  # recent days come from the forecast service
     assert data["partial"] is False
 
 
@@ -145,8 +154,9 @@ def test_year_handles_new_years_day():
         seen.update(past=past_days, ahead=forecast_days)
         return hourly(date(2027, 1, 1), forecast_days)
 
-    service = YearService(archive=lambda *a: pytest.fail("no archive needed on Jan 1"), forecast=forecast,
-                          clock=lambda: date(2027, 1, 1))
+    service = YearService(
+        archive=lambda *a: pytest.fail("no archive needed on Jan 1"), forecast=forecast, clock=lambda: date(2027, 1, 1)
+    )
     data = service.get("Bindura")
     assert seen == {"past": 0, "ahead": 16} and data["days"][0]["kind"] == "observed"
 
@@ -163,10 +173,17 @@ def test_year_handles_leap_year_end():
 
 # ---------- endpoints ----------
 
+
 def test_current_weather_includes_humidity_wind_and_pressure():
     current = {
-        "temperature_2m": 25.0, "relative_humidity_2m": 55, "precipitation": 0.0, "weather_code": 1,
-        "wind_speed_10m": 18.0, "wind_direction_10m": 95, "wind_gusts_10m": 30.0, "pressure_msl": 1012.4,
+        "temperature_2m": 25.0,
+        "relative_humidity_2m": 55,
+        "precipitation": 0.0,
+        "weather_code": 1,
+        "wind_speed_10m": 18.0,
+        "wind_direction_10m": 95,
+        "wind_gusts_10m": 30.0,
+        "pressure_msl": 1012.4,
     }
     raw = [{"current": current} for _ in DISTRICTS]
     row = WeatherService(fetcher=lambda: raw).get()["districts"][0]
