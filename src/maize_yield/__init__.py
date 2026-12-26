@@ -9,7 +9,6 @@ from flask import Flask
 
 from .config import Config
 from .extensions import csrf, db, login_manager
-from .ml import Predictor, train
 from .weather import WeatherService, YearService
 
 __version__ = "2.0.0"
@@ -131,3 +130,11 @@ def _register_cli(app: Flask) -> None:
                 f"  {name:<18} CV R²={m['cv_r2']:.3f}  test R²={m['test_r2']:.3f}  "
                 f"RMSE={m['test_rmse']:,.0f}  MAE={m['test_mae']:,.0f}"
             )
+
+
+def __getattr__(name: str):
+    if name in {"Predictor", "train"}:
+        from .ml import Predictor, train
+        globals().update({"Predictor": Predictor, "train": train})
+        return globals()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
