@@ -33,8 +33,12 @@ def create_app(config: dict | None = None) -> Flask:
     if not model_path.exists():
         if app.config.get("TESTING") and not app.config.get("AUTO_TRAIN"):
             raise RuntimeError(f"Model file not found: {model_path}")
+        from .ml import Predictor, train
+
         app.logger.warning("No trained model at %s - training one now.", model_path)
         train(app.config["DATA_PATH"], model_path)
+    else:
+        from .ml import Predictor
     app.extensions["predictor"] = Predictor(model_path)
     app.extensions["area_means"] = _historical_means(app)
     app.extensions["rain_range"] = _rain_range(app)
@@ -123,6 +127,8 @@ def _register_cli(app: Flask) -> None:
     @app.cli.command("train-model")
     def train_model_cmd() -> None:
         """Re-train the model from data/yield_maize_df.csv and print metrics."""
+        from .ml import train
+
         result = train(app.config["DATA_PATH"], app.config["MODEL_PATH"])
         click.echo(f"Best model: {result.best_model}")
         for name, m in result.metrics.items():
