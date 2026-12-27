@@ -11,7 +11,9 @@
 ![Chart.js](https://img.shields.io/badge/Chart.js-live%20charts-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Masngo/Maize-Yield-Prediction-Using-Machine-Learning)
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=flat-square)](https://maize-yield-wemr.onrender.com)
+[![Render](https://img.shields.io/badge/Render-maize--yield--wemr-46E3B7?style=flat-square&logo=render&logoColor=white)](https://maize-yield-wemr.onrender.com)
+
 
 A Flask web app that predicts maize yield (hg/ha) for 15 districts in Zimbabwe from rainfall, temperature, pesticide use, year and district. It has three roles: **Users** request predictions, **Experts** review every prediction made, and **Admins** manage accounts.
 
