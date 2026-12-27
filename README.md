@@ -8,7 +8,8 @@
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3-000000?style=flat-square&logo=flask&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
-![Chart.js](https://img.shields.io/badge/Chart.js-live%20charts-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)
+[![Chart.js live charts](https://img.shields.io/badge/Chart.js-live%20charts-FF6384?logo=chartdotjs&logoColor=white)](https://maize-yield-wemr.onrender.com/admin)
+
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)
 
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=flat-square)](https://maize-yield-wemr.onrender.com)
